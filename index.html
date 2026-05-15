@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Línea de Tiempo · Cambios Solicitados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    /* Surfaces */
+    --surface-background: #edeff2;
+    --surface-foreground: #f9fafb;
+    --surface-object: #ffffff;
+
+    /* Text */
+    --text-heading-loud: #171b21;
+    --text-heading-regular: #313945;
+    --text-heading-quiet: #627289;
+    --text-body-regular: #59677d;
+    --text-body-quiet: #76869e;
+    --text-on-solid: #ffffff;
+
+    /* Borders */
+    --border-neutral-quiet: #cfd5dd;
+    --border-neutral: #b7c0cc;
+    --border-action: #2b7fff;
+
+    /* Action / semantic */
+    --action-solid: #155dfc;
+    --action-accent: rgba(43, 127, 255, 0.20);
+    --info-solid: #8e51ff;
+    --info-accent: rgba(142, 81, 255, 0.20);
+    --success-solid: #00bc7d;
+    --success-accent: rgba(0, 188, 125, 0.20);
+    --warning-solid: #fe9a00;
+    --warning-accent: rgba(254, 154, 0, 0.20);
+
+    /* Spacing */
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-64: 64px;
+
+    /* Radius */
+    --radius-8: 8px;
+    --radius-12: 12px;
+    --radius-16: 16px;
+    --radius-full: 1000px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--surface-background);
+    color: var(--text-body-regular);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-48) var(--space-16);
+  }
+
+  @media (min-width: 768px) {
+    .page { padding: var(--space-64) var(--space-32); }
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: var(--space-48);
+  }
+
+  .header__eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--action-solid);
+    background: var(--action-accent);
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-full);
+    margin-bottom: var(--space-16);
+  }
+
+  .header__title {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text-heading-loud);
+    margin: 0 0 var(--space-12) 0;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 768px) {
+    .header__title { font-size: 36px; }
+  }
+
+  .header__subtitle {
+    font-size: 16px;
+    color: var(--text-heading-quiet);
+    margin: 0;
+    font-weight: 400;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    padding: var(--space-24) 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 20px;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--border-neutral-quiet),
+      var(--border-neutral),
+      var(--border-neutral-quiet)
+    );
+    border-radius: var(--radius-full);
+  }
+
+  @media (min-width: 900px) {
+    .timeline::before {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+
+  .event {
+    position: relative;
+    padding-left: 56px;
+    margin-bottom: var(--space-32);
+  }
+
+  .event:last-child { margin-bottom: 0; }
+
+  @media (min-width: 900px) {
+    .event {
+      padding-left: 0;
+      width: 50%;
+    }
+    .event--right {
+      margin-left: 50%;
+      padding-left: var(--space-48);
+    }
+    .event--left {
+      padding-right: var(--space-48);
+      text-align: right;
+    }
+  }
+
+  .event__dot {
+    position: absolute;
+    left: 12px;
+    top: 24px;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--radius-full);
+    background: var(--surface-object);
+    border: 3px solid var(--action-solid);
+    box-shadow: 0 0 0 4px var(--action-accent);
+    z-index: 2;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  @media (min-width: 900px) {
+    .event__dot { left: auto; right: -9px; }
+    .event--right .event__dot { left: -9px; right: auto; }
+  }
+
+  .event:hover .event__dot {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 6px var(--action-accent);
+  }
+
+  .event--info .event__dot {
+    border-color: var(--info-solid);
+    box-shadow: 0 0 0 4px var(--info-accent);
+  }
+  .event--info:hover .event__dot { box-shadow: 0 0 0 6px var(--info-accent); }
+  .event--success .event__dot {
+    border-color: var(--success-solid);
+    box-shadow: 0 0 0 4px var(--success-accent);
+  }
+  .event--success:hover .event__dot { box-shadow: 0 0 0 6px var(--success-accent); }
+
+  /* Card */
+  .event__card {
+    background: var(--surface-object);
+    border: 1px solid var(--border-neutral-quiet);
+    border-radius: var(--radius-16);
+    padding: var(--space-24);
+    box-shadow: 0 1px 2px rgba(23, 27, 33, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    cursor: pointer;
+    display: block;
+  }
+
+  /* Si la card es un button, resetear estilos nativos */
+  button.event__card { color: inherit; }
+
+  @media (min-width: 900px) {
+    .event--left .event__card { text-align: right; }
+  }
+
+  .event__card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(23, 27, 33, 0.08);
+    border-color: var(--border-neutral);
+  }
+
+  .event__card:focus-visible {
+    outline: none;
+    border-color: var(--border-action);
+    box-shadow: 0 0 0 4px var(--action-accent);
+  }
+
+  .event__date {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-heading-quiet);
+    margin-bottom: var(--space-8);
+  }
+
+  .event__badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-full);
+    margin-bottom: var(--space-12);
+    color: var(--action-solid);
+    background: var(--action-accent);
+  }
+
+  .event--info .event__badge { color: var(--info-solid); background: var(--info-accent); }
+  .event--success .event__badge { color: var(--success-solid); background: var(--success-accent); }
+
+  .event__title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-heading-loud);
+    margin: 0 0 var(--space-8) 0;
+    line-height: 1.4;
+  }
+
+  .event__description {
+    font-size: 14px;
+    color: var(--text-body-regular);
+    margin: 0 0 var(--space-12) 0;
+    line-height: 1.6;
+  }
+
+  .event__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--action-solid);
+    margin-top: var(--space-4);
+  }
+
+  .event--info .event__cta { color: var(--info-solid); }
+  .event--success .event__cta { color: var(--success-solid); }
+
+  .event__cta svg {
+    width: 14px;
+    height: 14px;
+    transition: transform 0.2s ease;
+  }
+  .event__card:hover .event__cta svg { transform: translateX(3px); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+    justify-content: center;
+    margin-bottom: var(--space-32);
+    padding: var(--space-16);
+    background: var(--surface-foreground);
+    border-radius: var(--radius-12);
+    border: 1px solid var(--border-neutral-quiet);
+  }
+
+  .legend__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-heading-regular);
+  }
+
+  .legend__swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--radius-full);
+  }
+  .legend__swatch--action { background: var(--action-solid); }
+  .legend__swatch--info { background: var(--info-solid); }
+  .legend__swatch--success { background: var(--success-solid); }
+
+  /* ================= MODAL ================= */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: var(--space-24) var(--space-16);
+    overflow-y: auto;
+  }
+
+  .modal[aria-hidden="false"] { display: flex; }
+
+  .modal__overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 27, 33, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal__dialog {
+    position: relative;
+    background: var(--surface-object);
+    border-radius: var(--radius-16);
+    width: 100%;
+    max-width: 960px;
+    margin: var(--space-32) 0;
+    box-shadow: 0 24px 64px rgba(23, 27, 33, 0.24);
+    animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal__header {
+    padding: var(--space-24);
+    border-bottom: 1px solid var(--border-neutral-quiet);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    background: var(--surface-foreground);
+  }
+
+  .modal__header-content { flex: 1; min-width: 0; }
+
+  .modal__eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-full);
+    margin-bottom: var(--space-8);
+    color: var(--info-solid);
+    background: var(--info-accent);
+  }
+
+  .modal__eyebrow--action { color: var(--action-solid); background: var(--action-accent); }
+  .modal__eyebrow--success { color: var(--success-solid); background: var(--success-accent); }
+
+  .modal__title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-heading-loud);
+    margin: 0 0 var(--space-4) 0;
+    line-height: 1.3;
+  }
+
+  .modal__subtitle {
+    font-size: 14px;
+    color: var(--text-heading-quiet);
+    margin: 0;
+  }
+
+  .modal__close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border-neutral-quiet);
+    background: var(--surface-object);
+    border-radius: var(--radius-8);
+    color: var(--text-heading-regular);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .modal__close:hover {
+    background: var(--surface-background);
+    border-color: var(--border-neutral);
+  }
+
+  .modal__close:focus-visible {
+    outline: none;
+    border-color: var(--border-action);
+    box-shadow: 0 0 0 4px var(--action-accent);
+  }
+
+  .modal__body {
+    padding: var(--space-24);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-24);
+  }
+
+  .modal__section-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-heading-quiet);
+    margin: 0 0 var(--space-12) 0;
+  }
+
+  .evidence-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .evidence-item {
+    border: 1px solid var(--border-neutral-quiet);
+    border-radius: var(--radius-12);
+    overflow: hidden;
+    background: var(--surface-foreground);
+  }
+
+  .evidence-item__caption {
+    padding: var(--space-12) var(--space-16);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-heading-regular);
+    border-bottom: 1px solid var(--border-neutral-quiet);
+    background: var(--surface-object);
+  }
+
+  .evidence-item__caption-meta {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-body-quiet);
+    margin-top: 2px;
+  }
+
+  .evidence-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--surface-object);
+  }
+</style>
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <span class="header__eyebrow">Histórico de cambios</span>
+      <h1 class="header__title">Línea de Tiempo de Cambios Solicitados</h1>
+      <p class="header__subtitle">Evolución de funcionalidades · diciembre 2025 – mayo 2026</p>
+    </header>
+
+    <div class="legend" aria-label="Leyenda de categorías">
+      <div class="legend__item">
+        <span class="legend__swatch legend__swatch--action"></span>
+        Tutoría virtual
+      </div>
+      <div class="legend__item">
+        <span class="legend__swatch legend__swatch--info"></span>
+        Observación de clases
+      </div>
+      <div class="legend__item">
+        <span class="legend__swatch legend__swatch--success"></span>
+        Facilitadores
+      </div>
+    </div>
+
+    <section class="timeline" aria-label="Línea de tiempo">
+      <article class="event event--left">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card" data-modal="modal-carga-masiva">
+          <div class="event__date">04 de diciembre, 2025</div>
+          <span class="event__badge">Tutoría virtual</span>
+          <h2 class="event__title">Agendamiento por carga masiva</h2>
+          <p class="event__description">Implementación de carga masiva para agendamiento de tutorías virtuales.</p>
+          <span class="event__cta">
+            Ver evidencias
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      </article>
+
+      <article class="event event--right event--info">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card" data-modal="modal-grok">
+          <div class="event__date">12 de marzo, 2026</div>
+          <span class="event__badge">Observación de clases</span>
+          <h2 class="event__title">Cambio a reporte de IA de Grok</h2>
+          <p class="event__description">Migración del motor de generación de reportes a la IA de Grok.</p>
+          <span class="event__cta">
+            Ver evidencias
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      </article>
+
+      <article class="event event--left event--info">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card" data-modal="modal-director">
+          <div class="event__date">01 de abril, 2026</div>
+          <span class="event__badge">Observación de clases</span>
+          <h2 class="event__title">Observación para directores</h2>
+          <p class="event__description">Habilitación del flujo de observación dirigido al rol de directores.</p>
+          <span class="event__cta">
+            Ver evidencias
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      </article>
+
+      <article class="event event--right event--info">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card" data-modal="modal-retro">
+          <div class="event__date">09 de abril, 2026</div>
+          <span class="event__badge">Observación de clases</span>
+          <h2 class="event__title">Observación manual y retroalimentación</h2>
+          <p class="event__description">Incorporación de observación manual con flujo de retroalimentación al docente.</p>
+          <span class="event__cta">
+            Ver evidencias
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7"/>
+            </svg>
+          </span>
+        </button>
+      </article>
+
+      <article class="event event--left event--info">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card">
+          <div class="event__date">17 de abril, 2026</div>
+          <span class="event__badge">Observación de clases</span>
+          <h2 class="event__title">Diagnóstico final</h2>
+          <p class="event__description">Solicitado por Marvin. Cierre del flujo con diagnóstico final.</p>
+        </button>
+      </article>
+
+      <article class="event event--right event--info">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card">
+          <div class="event__date">12 de mayo, 2026</div>
+          <span class="event__badge">Observación de clases</span>
+          <h2 class="event__title">Diagnóstico analizado por IA</h2>
+          <p class="event__description">Solicitado por el Comité. El diagnóstico ahora pasa por análisis de IA antes de entrega.</p>
+        </button>
+      </article>
+
+      <article class="event event--left">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card">
+          <div class="event__date">13 de mayo, 2026</div>
+          <span class="event__badge">Tutoría virtual</span>
+          <h2 class="event__title">Nuevas reglas para Quizes</h2>
+          <p class="event__description">Solicitado en DEMO. Actualización de reglas de negocio para los Quizes en tutorías.</p>
+        </button>
+      </article>
+
+      <article class="event event--right event--success">
+        <span class="event__dot" aria-hidden="true"></span>
+        <button type="button" class="event__card">
+          <div class="event__date">13 de mayo, 2026</div>
+          <span class="event__badge">Facilitadores</span>
+          <h2 class="event__title">Cambio de roles y funciones</h2>
+          <p class="event__description">Solicitado en DEMO. Redefinición de roles y funciones del módulo de facilitadores.</p>
+        </button>
+      </article>
+    </section>
+  </main>
+
+  <!-- ============ MODAL: Agendamiento por carga masiva ============ -->
+  <div class="modal" id="modal-carga-masiva" role="dialog" aria-modal="true" aria-labelledby="modal-carga-masiva-title" aria-hidden="true">
+    <div class="modal__overlay" data-close></div>
+    <div class="modal__dialog">
+      <header class="modal__header">
+        <div class="modal__header-content">
+          <span class="modal__eyebrow modal__eyebrow--action">Tutoría virtual · 04 de diciembre, 2025</span>
+          <h2 class="modal__title" id="modal-carga-masiva-title">Agendamiento por carga masiva</h2>
+          <p class="modal__subtitle">Hilo de correos sobre el Journey de Tutor Virtual, mockups aprobados y el PRD de Portal Tutores V2.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div>
+          <p class="modal__section-label">Evidencias adjuntas</p>
+          <div class="evidence-list">
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Juan Felipe Sepúlveda comparte historias de usuario del Journey de Tutor Virtual
+                <span class="evidence-item__caption-meta">jue, 4 dic 2025 · 10:30 a.m. · adjunto: HU Tutoría Virtual</span>
+              </figcaption>
+              <img src="evidencias/carga-masiva-1.png" alt="Correo de Juan Felipe Sepúlveda con documento de historias de usuario para revisión final" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Resumen de mockups aprobados y reenvío a Laura
+                <span class="evidence-item__caption-meta">11–12 dic 2025 · Juan Felipe, Jocelyn y Laura</span>
+              </figcaption>
+              <img src="evidencias/carga-masiva-2.png" alt="Correo con mockups aprobados: carga de archivo de docentes, tutores, modificación de registros y visualización del calendario" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Jocelyn envía PRD de Portal Tutores V2 (Tutoría Virtual y Facilitadores)
+                <span class="evidence-item__caption-meta">vie, 27 feb · 6:10 p.m.</span>
+              </figcaption>
+              <img src="evidencias/carga-masiva-3.png" alt="Correo de Jocelyn con el documento de requerimientos del Portal Tutores V2 y alcance de Tutoría Virtual" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Aprobación y observaciones de Laura, respuesta de Jocelyn y acuse de Carlos Peñas
+                <span class="evidence-item__caption-meta">1–2 mar 2026</span>
+              </figcaption>
+              <img src="evidencias/carga-masiva-4.png" alt="Hilo con comentarios al PRD: Tutoría Virtual aprobada con observaciones y Facilitadores pendiente de discusión" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Cambio a Grok ============ -->
+  <div class="modal" id="modal-grok" role="dialog" aria-modal="true" aria-labelledby="modal-grok-title" aria-hidden="true">
+    <div class="modal__overlay" data-close></div>
+    <div class="modal__dialog">
+      <header class="modal__header">
+        <div class="modal__header-content">
+          <span class="modal__eyebrow">Observación de clases · 12 de marzo, 2026</span>
+          <h2 class="modal__title" id="modal-grok-title">Cambio a reporte de IA de Grok</h2>
+          <p class="modal__subtitle">Hilo de correo entre Laura Pulido y Jocelyn Karina Montoya sobre la migración del informe.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div>
+          <p class="modal__section-label">Evidencias adjuntas</p>
+          <div class="evidence-list">
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Correo inicial de Laura Pulido sobre la prueba del informe
+                <span class="evidence-item__caption-meta">jue, 12 mar · 8:43 a.m.</span>
+              </figcaption>
+              <img src="evidencias/grok-1.png" alt="Correo de Laura Pulido detallando observaciones del informe generado en el sistema" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Respuesta solicitando el informe de Grok y confirmación
+                <span class="evidence-item__caption-meta">12–13 mar · respuesta de Laura y Jocelyn</span>
+              </figcaption>
+              <img src="evidencias/grok-2.png" alt="Respuestas en el hilo: Laura solicita trabajar con el informe de Grok y Jocelyn confirma" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Aprobación final del modelo de informe
+                <span class="evidence-item__caption-meta">mié, 18 mar · 9:14 p.m.</span>
+              </figcaption>
+              <img src="evidencias/grok-3.png" alt="Correo de Laura Pulido aprobando el modelo de informe remitido" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Observación para directores ============ -->
+  <div class="modal" id="modal-director" role="dialog" aria-modal="true" aria-labelledby="modal-director-title" aria-hidden="true">
+    <div class="modal__overlay" data-close></div>
+    <div class="modal__dialog">
+      <header class="modal__header">
+        <div class="modal__header-content">
+          <span class="modal__eyebrow">Observación de clases · 01 de abril, 2026</span>
+          <h2 class="modal__title" id="modal-director-title">Observación para directores</h2>
+          <p class="modal__subtitle">Requerimiento reenviado por Juan Felipe Sepúlveda sobre el flujo de observación dirigido a directores.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div>
+          <p class="modal__section-label">Evidencias adjuntas</p>
+          <div class="evidence-list">
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Requerimiento de observación de clases para directores (3 puntos clave)
+                <span class="evidence-item__caption-meta">mié, 1 abr 2026 · 8:01 a.m. · Juan Felipe Sepúlveda</span>
+              </figcaption>
+              <img src="evidencias/director-1.png" alt="Correo reenviado con el requerimiento de observación para directores: módulo de roles y perfiles, mantenimiento de funcionalidades, integración de nuevas observaciones en la reportería" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Observación manual y retroalimentación ============ -->
+  <div class="modal" id="modal-retro" role="dialog" aria-modal="true" aria-labelledby="modal-retro-title" aria-hidden="true">
+    <div class="modal__overlay" data-close></div>
+    <div class="modal__dialog">
+      <header class="modal__header">
+        <div class="modal__header-content">
+          <span class="modal__eyebrow">Observación de clases · 09 de abril, 2026</span>
+          <h2 class="modal__title" id="modal-retro-title">Observación manual y retroalimentación</h2>
+          <p class="modal__subtitle">Informe de pruebas remitido por Laura Pulido con hallazgos sobre la observación manual y los tiempos de retroalimentación.</p>
+        </div>
+        <button type="button" class="modal__close" data-close aria-label="Cerrar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div>
+          <p class="modal__section-label">Evidencias adjuntas</p>
+          <div class="evidence-list">
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Certificación en ambiente productivo — Observación de clases v1.0.0
+                <span class="evidence-item__caption-meta">vie, 27 mar 2026 · 4:32 p.m. · Jocelyn Karina Montoya</span>
+              </figcaption>
+              <img src="evidencias/visualizar-1.png" alt="Correo de certificación en ambiente productivo del proyecto Observación de Clases v1.0.0 con listado de funcionalidades validadas y próximos pasos" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Informe de prueba de observación de clase con hallazgos
+                <span class="evidence-item__caption-meta">jue, 9 abr 2026 · 9:55 a.m. · Laura Pulido</span>
+              </figcaption>
+              <img src="evidencias/visualizar-2.png" alt="Informe de prueba de observación de clase con hallazgos sobre la grabación interrumpida y el tiempo de carga del informe de IA" loading="lazy" />
+            </figure>
+
+            <figure class="evidence-item">
+              <figcaption class="evidence-item__caption">
+                Comentarios generales sobre la prueba y la retroalimentación
+                <span class="evidence-item__caption-meta">jue, 9 abr 2026 · continuación · Laura Pulido</span>
+              </figcaption>
+              <img src="evidencias/visualizar-3.png" alt="Comentarios generales sobre la prueba: necesidad de inmediatez en la retroalimentación y visibilidad del formulario diligenciado por el tutor" loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var openTrigger = null;
+
+      function openModal(id) {
+        var modal = document.getElementById(id);
+        if (!modal) return;
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        var closeBtn = modal.querySelector('.modal__close');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeModal(modal) {
+        if (!modal) return;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        if (openTrigger) {
+          openTrigger.focus();
+          openTrigger = null;
+        }
+      }
+
+      document.querySelectorAll('.event__card[data-modal]').forEach(function (card) {
+        card.addEventListener('click', function () {
+          openTrigger = card;
+          openModal(card.getAttribute('data-modal'));
+        });
+      });
+
+      document.querySelectorAll('.modal').forEach(function (modal) {
+        modal.querySelectorAll('[data-close]').forEach(function (el) {
+          el.addEventListener('click', function () { closeModal(modal); });
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape') return;
+        var open = document.querySelector('.modal[aria-hidden="false"]');
+        if (open) closeModal(open);
+      });
+    })();
+  </script>
+</body>
+</html>
